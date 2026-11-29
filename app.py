@@ -3463,8 +3463,17 @@ restore_points_from_url()
 # ===== /SPEC v3.45 =====
 
 # v3.60: PWA deep-link — если в URL передан sym/tf, принудительно переключаемся в терминал
+# и выставляем инструмент + таймфрейм из ссылки
 if "sym" in st.query_params and "tf" in st.query_params:
     st.session_state["w_mode"] = "terminal"
+    _qp_sym = st.query_params["sym"]
+    _qp_tf = st.query_params["tf"]
+    if _qp_sym in ASSET_ROUTER:
+        st.session_state["w_symbol"] = _qp_sym
+        st.session_state["persisted_symbol"] = _qp_sym
+    if _qp_tf in TF_MAP:
+        st.session_state["w_tf"] = _qp_tf
+        st.session_state["persisted_tf"] = _qp_tf
 
 _teleport = st.session_state.pop("_teleport", None)
 if _teleport:
