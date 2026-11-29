@@ -3161,6 +3161,8 @@ def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile):
         ax.text(1.0, val, f" {name} {fmt_price(val)}", transform=ax.get_yaxis_transform(),
                 va="center", fontsize=9, color=colors.get(name, "gray"))
     x_right = float(len(df_plot) - 1)
+    # v3.60: всегда резерв под форвард-Кумо (26 баров) + тень Кидзюнь
+    x_right = max(x_right, len(df_plot) - 1 + 26 + KIJUN_FORWARD_BARS)
     if len(pts) >= 3:
         A_, B_, C_ = pts[:3]
         cx = float(C_["x"])
