@@ -3281,7 +3281,7 @@ def dispatch_radar_signal(item):
         from urllib.parse import quote_plus
         encoded_asset = quote_plus(item["asset"])
         encoded_tf = quote_plus(tf)
-        deep_link = f"{base_url}?sym={encoded_asset}&tf={encoded_tf}"
+        deep_link = f"{base_url}?sym={encoded_asset}&tf={encoded_tf}&src=radar"
         caption += f"\n\n📱 <a href='{deep_link}'>Open in Terminal</a>"
 
     caption = _tg_caption_clip(caption)
@@ -3462,18 +3462,22 @@ PAYWALL_LOCKED = subscription_locked()
 restore_points_from_url()
 # ===== /SPEC v3.45 =====
 
-# v3.60: PWA deep-link — если в URL передан sym/tf, принудительно переключаемся в терминал
-# и выставляем инструмент + таймфрейм из ссылки
-if "sym" in st.query_params and "tf" in st.query_params:
+# v3.60: PWA deep-link — только по маркеру src=radar, чтобы не ломать переключатель режимов
+if st.query_params.get("src") == "radar":
     st.session_state["w_mode"] = "terminal"
-    _qp_sym = st.query_params["sym"]
-    _qp_tf = st.query_params["tf"]
+    _qp_sym = st.query_params.get("sym")
+    _qp_tf = st.query_params.get("tf")
     if _qp_sym in ASSET_ROUTER:
         st.session_state["w_symbol"] = _qp_sym
         st.session_state["persisted_symbol"] = _qp_sym
     if _qp_tf in TF_MAP:
         st.session_state["w_tf"] = _qp_tf
         st.session_state["persisted_tf"] = _qp_tf
+    # Убираем маркер, чтобы не мешать штатному переключению
+    try:
+        del st.query_params["src"]
+    except Exception:
+        pass
 
 _teleport = st.session_state.pop("_teleport", None)
 if _teleport:
