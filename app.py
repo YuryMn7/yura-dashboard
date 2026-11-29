@@ -1,4 +1,4 @@
-"""Quantitative Analysis Terminal — Streamlit, монолитный app.py.SPEC v3.45 (HOSODA CANON, 24H PERSISTENCE & ZERO-CLUTTER ANALYTICS).
+"""Quantitative Analysis Terminal — Streamlit, монолитный app.py.SPEC v3.60 (PURE RADAR CLEANUP, HOSODA ZEN DISPATCH & PWA DEEP-LINK).
 Стиль: strict institutional minimalist, zero-clutter.
 Режим экрана — по User-Agent; язык первой загрузки — по Accept-Language.
 
@@ -101,6 +101,8 @@ try:
 except ImportError:
     stx = None
     COOKIES_OK = False
+
+from urllib.parse import quote_plus
 
 
 st.set_page_config(page_title="Quantitative Analysis Terminal", layout="wide")
@@ -217,8 +219,6 @@ def radar_cache_read():
     except Exception:
         pass
     return None
-# ===== /SPEC v3.45 =====
-
 
 
 
@@ -3108,6 +3108,14 @@ def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile):
            edgecolor="#2c3e50", linewidth=0.8, zorder=4)
     ax.plot(x, df_plot["tenkan"].to_numpy(dtype=float), color="#2980b9", linewidth=1.2, zorder=5)
     ax.plot(x, df_plot["kijun"].to_numpy(dtype=float), color="#e74c3c", linewidth=1.6, zorder=5)
+    kf = get_kijun_future(df_plot, KIJUN_FORWARD_BARS)
+    if kf:
+        n_plt = len(df_plot)
+        ax.plot(
+            [n_plt - 1 + i for i in range(len(kf) + 1)],
+            [float(df_plot["kijun"].iloc[-1])] + kf,
+            color="#e74c3c", linewidth=1.4, linestyle=":", zorder=5,
+        )
     ax.plot(x, df_plot["chikou"].to_numpy(dtype=float), color="#1e8449", linewidth=1.0, zorder=5)
     sa, sb = df_plot["raw_senkou_a"].to_numpy(dtype=float), df_plot["raw_senkou_b"].to_numpy(dtype=float)
     ax.fill_between(x + 26, sa, sb, where=sa >= sb, color="#2ecc71", alpha=0.25, linewidth=0, zorder=1)
@@ -3225,158 +3233,6 @@ def get_kijun_future(df, bars_ahead=KIJUN_FORWARD_BARS):
 
 
 
-def detect_wave_chaos(df):
-    """P-волна (сжатие) / Y-волна (рупор) по последним четырём фракталам."""
-    if df is None or len(df) < 12:
-        return None
-    mh = np.flatnonzero(df["Major_High"].to_numpy(dtype=bool))
-    ml = np.flatnonzero(df["Major_Low"].to_numpy(dtype=bool))
-    if len(mh) < 2 or len(ml) < 2:
-        mh = np.flatnonzero(df["Minor_High"].to_numpy(dtype=bool))
-        ml = np.flatnonzero(df["Minor_Low"].to_numpy(dtype=bool))
-    if len(mh) < 2 or len(ml) < 2:
-        return None
-    hi = df["High"].to_numpy(dtype=float)
-    lo = df["Low"].to_numpy(dtype=float)
-    h1, h2 = float(hi[mh[-2]]), float(hi[mh[-1]])
-    l1, l2 = float(lo[ml[-2]]), float(lo[ml[-1]])
-    if h2 < h1 and l2 > l1:
-        return "P_WAVE"
-    if h2 > h1 and l2 < l1:
-        return "Y_WAVE"
-    return None
-
-
-
-
-def _radar_auto_abc(df_ltf, sig_raw):
-    if df_ltf is None or len(df_ltf) < 35:
-        return None
-    is_buy = "buy" in sig_raw
-    n = len(df_ltf)
-    hi = df_ltf["High"].to_numpy(dtype=float)
-    lo = df_ltf["Low"].to_numpy(dtype=float)
-    cl = df_ltf["Close"].to_numpy(dtype=float)
-    tk = df_ltf["tenkan"].to_numpy(dtype=float)
-    atr_arr = df_ltf["ATR"].to_numpy(dtype=float)
-
-
-    # 1. Точка B: импульсный экстремум за 26 баров без хвоста отката в 3 бара
-    b_end = max(1, n - 3)
-    b_start = max(1, b_end - 26)
-    if b_end - b_start < 2:
-        return None
-    if is_buy:
-        b_idx = int(b_start + int(np.argmax(hi[b_start:b_end])))
-        b_y = float(hi[b_idx])
-    else:
-        b_idx = int(b_start + int(np.argmin(lo[b_start:b_end])))
-        b_y = float(lo[b_idx])
-    if b_idx <= 0:
-        return None
-    seg_cl = cl[b_idx + 1:]
-    seg_tk = tk[b_idx + 1:]
-    turn_ok = bool(np.any(seg_cl < seg_tk) if is_buy else np.any(seg_cl > seg_tk))
-    if not turn_ok:
-        return None
-
-
-    atr_ref = float(atr_arr[b_idx])
-    if not np.isfinite(atr_ref) or atr_ref <= 0.0:
-        atr_ref = float(np.nanmean(hi - lo))
-    if not np.isfinite(atr_ref) or atr_ref <= 0.0:
-        return None
-
-
-    # 2. Точка A: истинный исток импульса — Major с размахом >= 1.5 ATR,
-    #    при отсутствии Major — Minor с размахом >= 2.0 ATR.
-    #    Паразитное условие микро-откатов удалено (v3.45).
-    a_win_start = max(0, b_idx - A_WINDOW_MAJOR)
-    a_win_end = max(0, b_idx - A_WINDOW_TAIL)
-    if a_win_end - a_win_start < 2:
-        return None
-    if is_buy:
-        maj_flags = df_ltf["Major_Low"].to_numpy(dtype=bool)
-        mnr_flags = df_ltf["Minor_Low"].to_numpy(dtype=bool)
-    else:
-        maj_flags = df_ltf["Major_High"].to_numpy(dtype=bool)
-        mnr_flags = df_ltf["Minor_High"].to_numpy(dtype=bool)
-
-
-    def _collect(flags, amp_mult):
-        found = []
-        for c_i in range(a_win_start, a_win_end):
-            if not flags[c_i]:
-                continue
-            a_px = float(lo[c_i]) if is_buy else float(hi[c_i])
-            if is_buy:
-                if a_px >= b_y:
-                    continue
-                if (b_y - a_px) < amp_mult * atr_ref:
-                    continue
-                if not np.any(cl[c_i + 1:b_idx] > tk[c_i + 1:b_idx]):
-                    continue
-            else:
-                if a_px <= b_y:
-                    continue
-                if (a_px - b_y) < amp_mult * atr_ref:
-                    continue
-                if not np.any(cl[c_i + 1:b_idx] < tk[c_i + 1:b_idx]):
-                    continue
-            found.append(c_i)
-        return found
-
-
-    valid_a = _collect(maj_flags, A_MAJOR_AMP_ATR)
-    fractal_class = "MAJOR"
-    if not valid_a:
-        valid_a = _collect(mnr_flags, A_MINOR_AMP_ATR)
-        fractal_class = "MINOR"
-    if not valid_a:
-        return None
-    if is_buy:
-        a_idx = int(min(valid_a, key=lambda idx: lo[idx]))
-        a_y = float(lo[a_idx])
-    else:
-        a_idx = int(max(valid_a, key=lambda idx: hi[idx]))
-        a_y = float(hi[a_idx])
-    cycle_order = "HTF_CYCLE" if (b_idx - a_idx) > 26 else "KIHON"
-
-
-    # 3. Точка C: строгий экстремум отката после B + подтверждение отскока
-    if is_buy:
-        c_idx = int(b_idx + int(np.argmin(lo[b_idx:])))
-        c_y = float(lo[c_idx])
-        if not (a_y < c_y < b_y) or float(cl[-1]) <= c_y:
-            return None
-    else:
-        c_idx = int(b_idx + int(np.argmax(hi[b_idx:])))
-        c_y = float(hi[c_idx])
-        if not (b_y < c_y < a_y) or float(cl[-1]) >= c_y:
-            return None
-    if not (a_idx < b_idx < c_idx):
-        return None
-
-
-    # 4. Конечный автомат: статус строго по ЗАКРЫТОЙ свече (cl[-2])
-    last_closed_bar = float(cl[-2]) if n >= 2 else float(cl[-1])
-    if is_buy:
-        wave_state = "CONFIRMED" if last_closed_bar > b_y else "CANDIDATE"
-    else:
-        wave_state = "CONFIRMED" if last_closed_bar < b_y else "CANDIDATE"
-
-
-    return {
-        "a_idx": a_idx, "a_t": df_ltf.index[a_idx], "a_y": a_y,
-        "b_idx": b_idx, "b_t": df_ltf.index[b_idx], "b_y": b_y,
-        "c_idx": c_idx, "c_t": df_ltf.index[c_idx], "c_y": c_y,
-        "wave_state": wave_state, "cycle_order": cycle_order,
-        "fractal_class": fractal_class,
-    }
-
-
-
-
 def _tg_caption_clip(caption, limit=1024):
     if len(caption) <= limit:
         return caption
@@ -3398,77 +3254,38 @@ def dispatch_radar_signal(item):
     if not token or not channel:
         return False, "no_channel_secret"
 
-
     asset = asset_label(item["asset"])
     tf = item["tf"]
     kijun = item["kijun"]
     sig_raw = item["sig"]
-    has_wave = bool(item.get("has_wave"))
     direction = "▲ ПОКУПКА" if "buy" in sig_raw else "▼ ПРОДАЖА"
-    cycle_note = " · Старший цикл" if item.get("cycle_order") == "HTF_CYCLE" else ""
+    trend_label = t("trend_" + item["trend"])
 
-
-    chaos_warn = ""
-    if item.get("wave_chaos") == "P_WAVE":
-        chaos_warn = "\n☕ <i>Режим Недеяния (Мусин) · Волна P (сжатие).</i>"
-    elif item.get("wave_chaos") == "Y_WAVE":
-        chaos_warn = "\n🌪 <i>Волна Y (расширение) · Рупор.</i>"
-
-
-    if has_wave:
-        is_confirmed = item.get("wave_state") == "CONFIRMED"
-        prefix = "" if is_confirmed else "≈ "
-        state_txt = "N-волна (Подтверждена)" if is_confirmed else "Волна V (Опора у Кидзюнь)"
-        ai_badge = {
-            "green": "🟢 Высокая вероятность",
-            "yellow": "🟡 Умеренная",
-            "red": "🔴 Низкая",
-        }.get(item.get("ai_verdict"), "⚪ Расчет")
-        nodes_line = (
-            f"<b>Узлы:</b> A: <code>{item.get('pt_a_px', '—')}</code> | "
-            f"B: <code>{item.get('pt_b_px', '—')}</code> | "
-            f"C: <code>{item.get('pt_c_px', '—')}</code>\n"
-        )
-        targets_line = (
-            f"<b>Цель N:</b> <code>{prefix}{item.get('target_n', '—')}</code>\n"
-            f"<b>Цель E:</b> <code>{prefix}{item.get('target_e', '—')}</code>\n"
-        )
-        ai_line = f"<b>Alice AI:</b> {ai_badge}"
-    else:
-        state_txt = "Волна созревает (опора у Кидзюнь)"
-        nodes_line = "<b>Узлы волны:</b> <i>В стадии созревания</i>\n"
-        targets_line = "<b>Цели N / E:</b> <i>Ожидание опорного узла</i>\n"
-        ai_line = "<b>Alice AI:</b> ⚪ Наблюдение за опорой Кидзюнь"
-
-
+    # v3.60: лаконичная институциональная карточка — чистый холст Кидзюнь, без АВС
     caption = (
         f"🏛 <b>ICHIMOKU SANJIN RADAR</b>\n"
-        f"<b>{asset} · {tf}</b>{cycle_note}\n"
+        f"<b>{asset} · {tf}</b>\n"
         f"────────────────────────\n"
         f"<b>Сигнал:</b> {direction}\n"
-        f"<b>Состояние:</b> {state_txt}\n"
-        f"<b>Старший тренд:</b> {t('trend_' + item['trend'])}\n"
-        f"────────────────────────\n"
-        f"{nodes_line}"
         f"<b>Кидзюнь:</b> <code>{kijun}</code>\n"
-        f"{targets_line}"
+        f"<b>Старший тренд:</b> {trend_label}\n"
         f"────────────────────────\n"
-        f"{ai_line}{chaos_warn}"
+        f"<i>Hosoda Zen Dispatch</i>"
     )
+
+    # PWA deep-link
+    base_url = str(st.secrets.get("TERMINAL_BASE_URL", ""))
+    if base_url:
+        from urllib.parse import quote_plus
+        encoded_asset = quote_plus(item["asset"])
+        encoded_tf = quote_plus(tf)
+        deep_link = f"{base_url}?sym={encoded_asset}&tf={encoded_tf}"
+        caption += f"\n\n📱 <a href='{deep_link}'>Open in Terminal</a>"
+
     caption = _tg_caption_clip(caption)
 
-
-    # v3.45: снимок формируется ВСЕГДА; без волны — чистый холст с опорой Кидзюнь
+    # v3.60: чистый холст Кидзюнь — без ломаных АВС-линий
     df_plot = item.get("chart_df_plot")
-    pts = item.get("chart_pts") or []
-    tg = item.get("chart_tg") or {}
-    plot_pts = []
-    if df_plot is not None and not df_plot.empty and pts:
-        for p in pts:
-            t_stamp = p.get("t")
-            if t_stamp in df_plot.index:
-                plot_pts.append({"x": int(df_plot.index.get_loc(t_stamp)), "y": p["y"]})
-
 
     png_buf = None
     if df_plot is not None and not df_plot.empty:
@@ -3476,18 +3293,17 @@ def dispatch_radar_signal(item):
         is_fx = is_fx_asset(route) if route else False
         try:
             png_buf = _render_chart_matplotlib(
-                df_plot, plot_pts, tg, f"{asset} | {tf}", tf, is_fx, mobile=False
+                df_plot, [], {}, f"{asset} | {tf}", tf, is_fx, mobile=False
             )
         except Exception:
             png_buf = None
 
-
-    base_url = f"https://api.telegram.org/bot{token}"
+    base_tg = f"https://api.telegram.org/bot{token}"
     try:
         if png_buf is not None:
             png_buf.seek(0)
             r = requests.post(
-                f"{base_url}/sendPhoto",
+                f"{base_tg}/sendPhoto",
                 data={"chat_id": channel, "caption": caption, "parse_mode": "HTML",
                       "disable_web_page_preview": "true"},
                 files={"photo": ("radar_chart.png", png_buf, "image/png")},
@@ -3495,7 +3311,7 @@ def dispatch_radar_signal(item):
             )
         else:
             r = requests.post(
-                f"{base_url}/sendMessage",
+                f"{base_tg}/sendMessage",
                 data={"chat_id": channel, "text": caption, "parse_mode": "HTML",
                       "disable_web_page_preview": "true"},
                 timeout=15,
@@ -3506,7 +3322,7 @@ def dispatch_radar_signal(item):
         return False, safe_err(str(res.get("description", "unknown error")))
     except Exception as e:
         return False, safe_err(e)
-# ===== /SPEC v3.45 =====
+# ===== /SPEC v3.60 =====
 
 
 
@@ -3779,56 +3595,15 @@ if app_mode == "radar":
                 # v3.45: снимок кладётся в сигнал ВСЕГДА — картинки не теряются
                 df_tail = df_ltf.tail(250).copy()
                 rec["chart_df_plot"] = df_tail
-                rec["wave_chaos"] = detect_wave_chaos(df_ltf)
-                abc_auto = _radar_auto_abc(df_ltf, sig)
-                rec["has_wave"] = bool(abc_auto)
-                if abc_auto:
-                    tg = hosoda_targets(abc_auto["a_y"], abc_auto["b_y"], abc_auto["c_y"])
-                    rec["target_n"] = fmt_price(tg["N"])
-                    rec["target_e"] = fmt_price(tg["E"])
-                    rec["pt_a_px"] = fmt_price(abc_auto["a_y"])
-                    rec["pt_b_px"] = fmt_price(abc_auto["b_y"])
-                    rec["pt_c_px"] = fmt_price(abc_auto["c_y"])
-                    rec["wave_state"] = abc_auto["wave_state"]
-                    rec["cycle_order"] = abc_auto["cycle_order"]
-                    rec["fractal_class"] = abc_auto["fractal_class"]
-                    radar_chart_pts = [
-                        {"t": abc_auto["a_t"], "y": abc_auto["a_y"]},
-                        {"t": abc_auto["b_t"], "y": abc_auto["b_y"]},
-                        {"t": abc_auto["c_t"], "y": abc_auto["c_y"]},
-                    ]
-                    rec["chart_pts"] = radar_chart_pts
-                    rec["chart_tg"] = tg
-                    ai_prob_val = None
-                    ai_verdict_val = None
-                    try:
-                        htf_arr = htf_trend_series(df_htf, df_ltf.index)
-                        ai_res = alice_predict(
-                            df_ltf, htf_arr,
-                            abc_auto["a_t"], abc_auto["a_y"],
-                            abc_auto["b_t"], abc_auto["b_y"],
-                            abc_auto["c_t"], abc_auto["c_y"],
-                            targets=("N",),
-                        )
-                        if ai_res.get("status") == "ok":
-                            r_n = (ai_res.get("targets") or {}).get("N")
-                            if r_n and r_n.get("status") == "ok":
-                                ai_prob_val = int(round(float(r_n["p_target"]) * 100))
-                                ai_verdict_val = alice_verdict(r_n)
-                    except Exception:
-                        pass
-                    rec["ai_prob"] = ai_prob_val if ai_prob_val is not None else "—"
-                    rec["ai_verdict"] = ai_verdict_val
-                else:
-                    rec["chart_pts"] = []
-                    rec["chart_tg"] = {}
-                    rec["ai_prob"] = "—"
-                    rec["ai_verdict"] = None
+                kijun_fwd = get_kijun_future(df_ltf, KIJUN_FORWARD_BARS)
+                rec["kijun_fwd"] = kijun_fwd
+                rec["chart_pts"] = []
+                rec["chart_tg"] = {}
                 dispatch_key = f"{asset_name}_{tf}_{price_str}_{sig}"
                 st.session_state["radar_chart_ctx"][dispatch_key] = {
                     "df_plot": df_tail,
-                    "pts": rec["chart_pts"],
-                    "targets": rec["chart_tg"],
+                    "pts": [],
+                    "targets": {},
                 }
             return rec, None
         except Exception as e:
@@ -4290,14 +4065,6 @@ elif app_mode == "terminal":
         if len(abc) >= 3 and len(pts) < 3:
             st.caption(t("points_outside"))
 
-
-        # ===== SPEC v3.45: тихий индикатор Режима Недеяния (без линий) =====
-        _chaos = detect_wave_chaos(df)
-        if _chaos == "P_WAVE":
-            st.caption(t("wave_p_caption"))
-        elif _chaos == "Y_WAVE":
-            st.caption(t("wave_y_caption"))
-        # ===== /SPEC v3.45 =====
 
 
         _htf_memo = {}
