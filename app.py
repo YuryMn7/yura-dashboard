@@ -3462,6 +3462,9 @@ PAYWALL_LOCKED = subscription_locked()
 restore_points_from_url()
 # ===== /SPEC v3.45 =====
 
+# v3.60: PWA deep-link — если в URL передан sym/tf, принудительно переключаемся в терминал
+if "sym" in st.query_params and "tf" in st.query_params:
+    st.session_state["w_mode"] = "terminal"
 
 _teleport = st.session_state.pop("_teleport", None)
 if _teleport:
