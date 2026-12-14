@@ -3404,6 +3404,7 @@ PERSIST_KEYS = ["w_mode", "w_server", "w_raw", "w_clear", "w_symbol", "w_tf", "w
                 "data_feed_source", "bybit_diag_err", "bybit_active_gw",
                 "radar_sent_dispatches", "radar_chart_ctx", "radar_out2",
                 "abc_points", "chart_ver", "ctx", "persisted_symbol", "persisted_tf",
+                "show_treasury", "treasury_active_inv", "treasury_plan",
                 "auth_user", "auth_token", "auth_profile", "auth_diag", "auth_restored",
                 "auth_logout_pending", "auth_logout_cleaned"]
 
