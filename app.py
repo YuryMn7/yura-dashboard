@@ -3503,7 +3503,11 @@ with st.sidebar:
     LANG = LANGS[lang_label]
     st.markdown("---")
     st.markdown(f"### {t('nav')}")
-    app_mode = st.radio(t("module"), ["radar", "terminal"], format_func=lambda k: t("mode_" + k), key="w_mode")
+    app_mode = st.radio(
+        t("module"), ["radar", "terminal"],
+        format_func=lambda k: t("mode_" + k), key="w_mode",
+        on_change=lambda: st.session_state.update({"show_treasury": False}),
+    )
     st.markdown("---")
     st.markdown(f"### {t('data_settings')}")
     offset_choice = st.selectbox(t("server_time"), SERVER_CHOICES, key="w_server")
@@ -3518,6 +3522,33 @@ with st.sidebar:
             wallet_live_flag, wallet_equity = render_bybit_hud()
         else:
             telemetry_live_flag, telemetry_live_equity = render_telemetry_hud()
+
+
+def _refresh_treasury_profile():
+    _u = st.session_state.get("auth_user") or {}
+    _uid = _u.get("id")
+    if not _uid:
+        return
+    _prof = treasury.fetch_profile_service(_uid) or auth_fetch_profile(_uid, st.session_state.get("auth_token"))
+    if _prof:
+        st.session_state["auth_profile"] = _prof
+
+
+if st.session_state.get("show_treasury"):
+    _u_now = st.session_state.get("auth_user") or {}
+    treasury.render_treasury_page(
+        user=_u_now,
+        profile=st.session_state.get("auth_profile"),
+        is_owner=_is_owner(_u_now.get("email")),
+        lang=LANG,
+        wide_kw=WIDE,
+        mobile=MOBILE,
+        on_refresh_profile=_refresh_treasury_profile,
+    )
+    st.stop()
+
+if PAYWALL_LOCKED:
+    treasury.render_paywall_banner(LANG, WIDE, btn_key="tr_banner_top")
 
 
 if app_mode == "radar":
