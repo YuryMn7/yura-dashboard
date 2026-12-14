@@ -106,6 +106,8 @@ from urllib.parse import quote_plus
 
 
 st.set_page_config(page_title="Quantitative Analysis Terminal", layout="wide")
+import treasury
+st.session_state.setdefault("show_treasury", False)
 API_KEY = st.secrets["TWELVEDATA_KEY"]
 _ST_VER = tuple(int(x) for x in re.findall(r"\d+", st.__version__)[:2])
 WIDE = {"width": "stretch"} if _ST_VER >= (1, 50) else {"use_container_width": True}
@@ -1404,6 +1406,7 @@ def render_user_hud():
         st.caption(t("auth_sub_unknown"))
         if AUTH_DEBUG:
             st.caption(diag)
+    treasury.render_sidebar_cta(state, _is_owner(email), LANG, WIDE)
     if st.button(t("auth_logout"), key="auth_logout_btn", **WIDE):
         st.session_state["auth_logout_pending"] = True
         st.session_state["auth_logout_cleaned"] = False
@@ -1413,6 +1416,7 @@ def render_user_hud():
         st.session_state["auth_profile"] = None
         st.session_state["auth_diag"] = ""
         st.session_state["auth_restored"] = False
+        st.session_state["show_treasury"] = False
         time.sleep(0.6)
         st.rerun()
 # ===== /SPEC v3.04 =====
