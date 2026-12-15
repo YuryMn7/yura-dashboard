@@ -204,20 +204,34 @@ _SERVER_RADAR_STORE = _server_radar_store()
 
 
 
+def _radar_owner_key():
+    u = st.session_state.get("auth_user") or {}
+    return str(u.get("id") or u.get("email") or "").strip()
+
+
 def radar_cache_write(payload):
     try:
-        _SERVER_RADAR_STORE["data"] = payload
-        _SERVER_RADAR_STORE["timestamp"] = time.time()
+        uid = _radar_owner_key()
+        if not uid:
+            return
+        now = time.time()
+        expired = [k for k, v in _SERVER_RADAR_STORE.items()
+                   if not isinstance(v, dict) or (now - float(v.get("timestamp", 0.0)) >= RADAR_CACHE_TTL)]
+        for k in expired:
+            _SERVER_RADAR_STORE.pop(k, None)
+        _SERVER_RADAR_STORE[uid] = {"data": payload, "timestamp": now}
     except Exception:
         pass
 
 
-
-
 def radar_cache_read():
     try:
-        if _SERVER_RADAR_STORE["data"] and (time.time() - _SERVER_RADAR_STORE["timestamp"] < RADAR_CACHE_TTL):
-            return _SERVER_RADAR_STORE["data"]
+        uid = _radar_owner_key()
+        if not uid:
+            return None
+        entry = _SERVER_RADAR_STORE.get(uid)
+        if isinstance(entry, dict) and entry.get("data") and (time.time() - float(entry.get("timestamp", 0.0)) < RADAR_CACHE_TTL):
+            return entry["data"]
     except Exception:
         pass
     return None
@@ -1417,6 +1431,9 @@ def render_user_hud():
         st.session_state["auth_diag"] = ""
         st.session_state["auth_restored"] = False
         st.session_state["show_treasury"] = False
+        st.session_state["radar_out2"] = None
+        st.session_state["radar_chart_ctx"] = {}
+        st.session_state.pop("treasury_active_inv", None)
         time.sleep(0.6)
         st.rerun()
 # ===== /SPEC v3.04 =====
