@@ -3270,14 +3270,14 @@ def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile, fo
     ax.set_title(title_with_source, loc="left", fontsize=11, color="#2c3e50")
     ax.grid(True, color="#f0f0f0")
     for side in ("top", "left"):
-            ax.spines[side].set_visible(False)
-        if footer_text:
-            ax.set_xlabel(
-                footer_text, fontsize=9, color="#2c3e50", labelpad=14,
-                loc="left", linespacing=1.45,
-                bbox=dict(boxstyle="round,pad=0.45", facecolor="#f8f9fa", edgecolor="#dfe4ea"),
-            )
-        buf = io.BytesIO()
+        ax.spines[side].set_visible(False)
+    if footer_text:
+        ax.set_xlabel(
+            footer_text, fontsize=9, color="#2c3e50", labelpad=14,
+            loc="left", linespacing=1.45,
+            bbox=dict(boxstyle="round,pad=0.45", facecolor="#f8f9fa", edgecolor="#dfe4ea"),
+        )
+    buf = io.BytesIO()
     fig_.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
     plt.close(fig_)
     buf.seek(0)
