@@ -37,16 +37,16 @@ PLANS = {
         "name": {"ru": "PRO Трейдер", "en": "PRO Trader"},
         "features": {
             "ru": [
-                "Полный Радар по всем рыночным активам и ТФ",
+                "Полный Радар по всем активам + 24 таймфрейма MT5",
                 "Каноническое ядро Хосоды (A-B-C-O, V/N/E/NT, Кихон Суу)",
                 "Нейросеть Alice AI (Zero-Lag оценка вероятности)",
-                "Калькулятор проп-рисков и торговый шлюз MT5 (2FA Guardian)",
+                "Калькулятор проп-рисков и экспорт отчётов (PNG)",
             ],
             "en": [
-                "Full Multi-Asset Market Scanner (Radar) across all TFs",
+                "Full Multi-Asset Radar + 24 MT5 Timeframes",
                 "Canonical Hosoda Engine (A-B-C-O, V/N/E/NT, Kihon Suu)",
                 "Alice AI Zero-Lag Probability Inference",
-                "Prop-Risk Calculator & MT5 (2FA Guardian) Execution",
+                "Prop-Risk Calculator & PNG Chart Report Export",
             ],
         },
     },
@@ -72,7 +72,6 @@ PLANS = {
         },
     },
 }
-
 TR_I18N = {
     "ru": {
         "sidebar_btn": "💎 Тарифы и продление PRO",
