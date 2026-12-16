@@ -3529,7 +3529,7 @@ with st.sidebar:
     offset_choice = st.selectbox(t("server_time"), SERVER_CHOICES, key="w_server")
     count_weekend = st.checkbox(t("raw"), help=t("raw_help"), key="w_raw")
     drop_clearing = st.checkbox(t("clearing"), disabled=count_weekend, help=t("clearing_help"), key="w_clear")
-    if app_mode == "terminal":
+    if app_mode == "terminal" and _is_owner((st.session_state.get("auth_user") or {}).get("email")):
         st.markdown("---")
         _sym_key = st.session_state.get("w_symbol", list(ASSET_ROUTER.keys())[0])
         _route_ctx = ASSET_ROUTER.get(_sym_key, {})
@@ -3766,34 +3766,32 @@ if app_mode == "radar":
                         st.session_state["_teleport"] = {"asset": tp_asset, "tf": tp_tf}
                         st.rerun()
             active_signals = [r for r in rows if r["sig"] != "wait"]
-            if active_signals:
+            if active_signals and _is_owner((st.session_state.get("auth_user") or {}).get("email")):
                 st.markdown("---")
-                rc_col1, _rc_col2 = st.columns([1, 1])
-                with rc_col1:
-                    if st.button(t("radar_broadcast_btn", n=len(active_signals)), key="radar_broadcast_btn", **WIDE):
-                        sent_set = st.session_state.setdefault("radar_sent_dispatches", set())
-                        success_count = 0
-                        err_msg = None
-                        with st.spinner(t("radar_broadcasting")):
-                            for sig_item in active_signals:
-                                dispatch_key = f"{sig_item['asset']}_{sig_item['tf']}_{sig_item['price']}_{sig_item['sig']}"
-                                if dispatch_key in sent_set:
-                                    continue
-                                ok, detail = dispatch_radar_signal(sig_item)
-                                if ok:
-                                    sent_set.add(dispatch_key)
-                                    success_count += 1
-                                    time.sleep(0.3)
-                                else:
-                                    err_msg = detail
-                        if success_count > 0:
-                            st.success(t("radar_broadcast_ok", n=success_count))
-                        elif err_msg == "no_channel_secret":
-                            st.warning(t("radar_no_channel_secret"))
-                        elif err_msg:
-                            st.error(t("radar_broadcast_err", detail=err_msg))
-                        else:
-                            st.info(t("radar_broadcast_already"))
+                if st.button(t("radar_broadcast_btn", n=len(active_signals)), key="radar_broadcast_btn", **WIDE):
+                    sent_set = st.session_state.setdefault("radar_sent_dispatches", set())
+                    success_count = 0
+                    err_msg = None
+                    with st.spinner(t("radar_broadcasting")):
+                        for sig_item in active_signals:
+                            dispatch_key = f"{sig_item['asset']}_{sig_item['tf']}_{sig_item['price']}_{sig_item['sig']}"
+                            if dispatch_key in sent_set:
+                                continue
+                            ok, detail = dispatch_radar_signal(sig_item)
+                            if ok:
+                                sent_set.add(dispatch_key)
+                                success_count += 1
+                                time.sleep(0.3)
+                            else:
+                                err_msg = detail
+                    if success_count > 0:
+                        st.success(t("radar_broadcast_ok", n=success_count))
+                    elif err_msg == "no_channel_secret":
+                        st.warning(t("radar_no_channel_secret"))
+                    elif err_msg:
+                        st.error(t("radar_broadcast_err", detail=err_msg))
+                    else:
+                        st.info(t("radar_broadcast_already"))
         elif out["results"]:
             st.info(t("no_setups"))
         else:
@@ -4375,7 +4373,8 @@ elif app_mode == "terminal":
                 btn_disabled = PAYWALL_LOCKED or (not lot_ready) or (lots < active_step_btn) or (dec in ("expired", "invalid"))
 
 
-            send_clicked = st.button(btn_label, key="exec_order_btn", disabled=btn_disabled, **WIDE)
+            if _is_owner((st.session_state.get("auth_user") or {}).get("email")):
+                send_clicked = st.button(btn_label, key="exec_order_btn", disabled=btn_disabled, **WIDE)
 
 
             if not lot_ready and dec not in ("expired", "invalid"):
@@ -4470,7 +4469,7 @@ elif app_mode == "terminal":
                         st.error(t("mt5_err", detail=err))
 
 
-        if st.button(t("tg_button"), key="tg_send", **WIDE):
+        if _is_owner((st.session_state.get("auth_user") or {}).get("email")) and st.button(t("tg_button"), key="tg_send", **WIDE):
             token, chat_id = _tg_credentials()
             if not token or not chat_id:
                 st.error(t("tg_no_secrets"))
