@@ -37,16 +37,16 @@ PLANS = {
         "name": {"ru": "PRO Трейдер", "en": "PRO Trader"},
         "features": {
             "ru": [
-                "Полный Радар по 18 активам и всем ТФ",
+                "Полный Радар по всем рыночным активам и ТФ",
                 "Каноническое ядро Хосоды (A-B-C-O, V/N/E/NT, Кихон Суу)",
                 "Нейросеть Alice AI (Zero-Lag оценка вероятности)",
-                "Шлюзы MT5 (2FA Guardian) и Bybit v5 (Linear)",
+                "Калькулятор проп-рисков и торговый шлюз MT5 (2FA Guardian)",
             ],
             "en": [
-                "Full 18-asset Market Scanner (Radar) across all TFs",
+                "Full Multi-Asset Market Scanner (Radar) across all TFs",
                 "Canonical Hosoda Engine (A-B-C-O, V/N/E/NT, Kihon Suu)",
                 "Alice AI Zero-Lag Probability Inference",
-                "MT5 (2FA Guardian) & Bybit v5 (Linear) Execution",
+                "Prop-Risk Calculator & MT5 (2FA Guardian) Execution",
             ],
         },
     },
@@ -59,13 +59,13 @@ PLANS = {
         "features": {
             "ru": [
                 "Все возможности тарифа PRO Трейдер",
-                "Приоритетный Edge-шлюз Bybit и расширенная телеметрия",
+                "Расширенная аналитика и контроль дневных лимитов просадки",
                 "Ранний доступ к научному ядру Кучера (SK-FX / SK-Channel)",
                 "Приоритетная поддержка Архитектора и кастомные настройки",
             ],
             "en": [
                 "Everything in PRO Trader",
-                "Priority Bybit Edge Proxy & Extended Account Telemetry",
+                "Extended Account Telemetry & Prop Drawdown Guardrails",
                 "Early Access to Kucher SK-FX / SK-Channel Modules",
                 "Priority Architect Support & Custom Onboarding",
             ],
