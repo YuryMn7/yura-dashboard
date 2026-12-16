@@ -612,10 +612,10 @@ I18N = {
             "tf_grp_hr": "Hours (H1–H12)",
             "tf_grp_dw": "Day & Week",
             "tf_grp_mn": "Months (MN1–MN24)",
-            "tf_all_btn": "⏱ {tf}",
+            "tf_all_btn": "TF: {tf}",
             "quick_tf_lbl": "Quick Timeframes",
-            "png_prep_btn": "📸 Prepare Chart Report (PNG)",
-            "png_dl_btn": "📥 Download Report (PNG)",
+            "png_prep_btn": "Prepare Chart Report (PNG)",
+            "png_dl_btn": "Download Chart Report (PNG)",
             "png_making": "Rendering institutional chart report...",
             "auth_sub_unknown": "Subscription check is temporarily unavailable. Please contact the administrator.",
     },
@@ -813,10 +813,10 @@ I18N = {
             "tf_grp_hr": "Часы (H1–H12)",
             "tf_grp_dw": "День и Неделя",
             "tf_grp_mn": "Месяцы (MN1–MN24)",
-            "tf_all_btn": "⏱ {tf}",
+            "tf_all_btn": "ТФ: {tf}",
             "quick_tf_lbl": "Быстрые таймфреймы",
-            "png_prep_btn": "📸 Сформировать отчёт (PNG)",
-            "png_dl_btn": "📥 Скачать график-отчёт (PNG)",
+            "png_prep_btn": "Сформировать отчёт (PNG)",
+            "png_dl_btn": "Скачать график-отчёт (PNG)",
             "png_making": "Формируем отчёт высокого качества...",
             "auth_sub_unknown": "Проверка подписки временно недоступна. Свяжитесь с администратором.",
     },
@@ -1542,6 +1542,33 @@ display: block; width: 30px; height: 28px;
 margin: 0 !important; padding: 0 !important; pointer-events: none;
 }
 .st-key-chart_shell .st-key-refresh_term button { pointer-events: auto; }
+    .st-key-png_top_btn { display: flex; justify-content: flex-end; margin: 0 0 0.25rem 0; }
+    .st-key-png_top_btn button {
+    height: 28px; width: 46px; min-height: 0 !important;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 6px !important; margin: 0;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 2px;
+    background: var(--secondary-background-color);
+    color: var(--text-color);
+    box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease;
+    }
+    .st-key-png_top_btn button p, .st-key-png_top_btn button span {
+    font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.04em;
+    line-height: 1 !important; margin: 0 !important;
+    color: var(--text-color);
+    }
+    .st-key-png_top_btn button:hover {
+    background: var(--background-color);
+    border-color: var(--text-color);
+    }
+    .st-key-chart_shell .st-key-png_top_btn {
+    position: absolute; top: 6px; left: 40px; z-index: 7;
+    display: block; width: 46px; height: 28px;
+    margin: 0 !important; padding: 0 !important; pointer-events: none;
+    }
+    .st-key-chart_shell .st-key-png_top_btn button { pointer-events: auto; }
 .st-key-pts_bar_btn { margin: 2px 0 4px 0; }
 .st-key-pts_bar_btn button {
 width: 100%; height: 28px; min-height: 28px !important;
@@ -1611,29 +1638,32 @@ color: var(--text-color) !important;
 opacity: 0.6;
 }
 .risk-card {
-border: 1px solid rgba(128, 128, 128, 0.25);
-border-left: 3px solid var(--text-color);
-background: var(--secondary-background-color);
-padding: 8px 12px;
-margin: 0.2rem 0 0.5rem 0;
-border-radius: 2px;
-}
-.risk-hd {
-font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
-color: var(--text-color); opacity: 0.6;
-margin-bottom: 4px;
-}
-.risk-tb { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.risk-tb td {
-padding: 2px 0; font-size: 0.86rem;
-border-bottom: 1px solid rgba(128, 128, 128, 0.15);
-}
-.risk-tb tr:last-child td { border-bottom: none; }
-.risk-tb td.rl {
-color: var(--text-color); opacity: 0.65;
-white-space: nowrap; padding-right: 10px;
-}
-.risk-tb td.rv { color: var(--text-color); text-align: right; font-weight: 600; }
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-left: 4px solid var(--text-color);
+    background: var(--secondary-background-color);
+    padding: 12px 18px;
+    margin: 0.35rem 0 0.65rem 0;
+    border-radius: 3px;
+    }
+    .risk-hd {
+    font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-color); opacity: 0.65;
+    margin-bottom: 6px; padding: 0 2px;
+    }
+    .risk-tb { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .risk-tb td {
+    padding: 4px 2px; font-size: 0.86rem;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+    }
+    .risk-tb tr:last-child td { border-bottom: none; }
+    .risk-tb td.rl {
+    color: var(--text-color); opacity: 0.7;
+    white-space: nowrap; padding-left: 2px; padding-right: 14px;
+    }
+    .risk-tb td.rv { color: var(--text-color); text-align: right; font-weight: 600; padding-right: 2px; }
+
 .lot-line {
 border-top: 1px solid rgba(128, 128, 128, 0.25);
 margin: 2px 0 4px 0; padding-top: 6px;
@@ -1752,6 +1782,7 @@ box-shadow: 0 -1px 6px rgba(0,0,0,0.10);
 pointer-events: auto !important;
 }
 .st-key-chart_shell .st-key-refresh_term { top: 5px; left: 2px; }
+    .st-key-chart_shell .st-key-png_top_btn { top: 5px; left: 37px; }
 [data-testid="stElementToolbar"] { opacity: 1 !important; visibility: visible !important; }
 """
     css = f"""<style>
@@ -4109,6 +4140,38 @@ elif app_mode == "terminal":
         cand = candidate_c_extreme(df_plot)
         tt_x, tt_text = [], []
         x_view_right = float(len(df_plot) - 1 + KIJUN_FORWARD_BARS)
+        if len(pts) == 1:
+            _pA = pts[0]
+            fig.add_trace(go.Scatter(
+                x=[_pA["x"]], y=[_pA["y"]],
+                mode="markers", marker=dict(size=UIP["wave_mark"], color=CLR_WAVE),
+                name=t("chart_wave"), showlegend=False,
+                hovertemplate=f"%{{y:{pfmt}}}<extra>A</extra>",
+            ))
+            ya, ys, yanch, _off, _va = polar_anchor(df_plot, _pA["x"], _pA["y"])
+            fig.add_annotation(
+                x=_pA["x"], y=ya, text="A", showarrow=False,
+                yshift=ys, yanchor=yanch,
+                font=dict(size=11, color=CLR_WAVE, family="sans-serif"),
+                bgcolor=CLR_LABEL_BG, borderpad=1,
+            )
+        elif len(pts) == 2:
+            _pA, _pB = pts[:2]
+            fig.add_trace(go.Scatter(
+                x=[_pA["x"], _pB["x"]], y=[_pA["y"], _pB["y"]],
+                mode="lines+markers", line=dict(color=CLR_WAVE, width=2),
+                marker=dict(size=UIP["wave_mark"]),
+                name=t("chart_wave"),
+                hovertemplate=f"%{{y:{pfmt}}}<extra>{t('chart_wave')}</extra>",
+            ))
+            for letter, P_ in zip(("A", "B"), (_pA, _pB)):
+                ya, ys, yanch, _off, _va = polar_anchor(df_plot, P_["x"], P_["y"])
+                fig.add_annotation(
+                    x=P_["x"], y=ya, text=letter, showarrow=False,
+                    yshift=ys, yanchor=yanch,
+                    font=dict(size=11, color=CLR_WAVE, family="sans-serif"),
+                    bgcolor=CLR_LABEL_BG, borderpad=1,
+                )
         if len(pts) >= 3:
             A, B, C = pts[:3]
             tg = hosoda_targets(A["y"], B["y"], C["y"])
@@ -4233,6 +4296,7 @@ elif app_mode == "terminal":
             paper_bgcolor="rgba(0,0,0,0)",
             margin=UIP["margin"],
             yaxis=yaxis, xaxis=xaxis,
+            uirevision=f"{asset_name}_{tf_name}_{st.session_state.chart_ver}",
             hovermode="closest", clickmode="event+select", dragmode="pan",
             font=dict(family="sans-serif"),
             legend=UIP["legend"],
@@ -4242,17 +4306,21 @@ elif app_mode == "terminal":
         )
         with st.container(key="chart_shell"):
             refresh_button("refresh_term")
+            png_top_clicked = st.button("PNG", key="png_top_btn", help=t("png_prep_btn"))
             event = st.plotly_chart(
                 fig,
                 key=f"chart_{st.session_state.chart_ver}",
                 on_select="rerun",
-                selection_mode=("points", "box", "lasso"),
+                selection_mode="points",
                 config={"scrollZoom": False, "displayModeBar": True, "displaylogo": False,
-                        "modeBarButtonsToAdd": ["toggleSpikelines"], "modeBarButtonsToRemove": []},
+                        "modeBarButtonsToAdd": ["toggleSpikelines"],
+                        "modeBarButtonsToRemove": ["toImage", "select2d", "lasso2d"]},
                 theme="streamlit",
                 **WIDE,
             )
         st.markdown(feed_badge_html(), unsafe_allow_html=True)
+        _png_dl_slot = st.empty()
+
         status_label = points_bar_text(len(abc))
         if st.button(status_label, key="pts_bar_btn", help=t("pts_reset_tip"), **WIDE):
             reset_points()
@@ -4620,7 +4688,8 @@ elif app_mode == "terminal":
             )
         _footer_txt = "\n".join(_footer_lines)
 
-        if st.button(t("png_prep_btn"), key="png_prep_btn", **WIDE):
+        png_bot_clicked = st.button(t("png_prep_btn"), key="png_prep_btn", **WIDE)
+        if png_top_clicked or png_bot_clicked:
             with st.spinner(t("png_making")):
                 try:
                     _png_buf = _render_chart_matplotlib(
@@ -4632,6 +4701,7 @@ elif app_mode == "terminal":
                     _ts_fn = df_plot.index[-1].strftime("%Y%m%d_%H%M")
                     st.session_state["ready_png_report"] = {
                         "sig": _rep_sig,
+                        "slot": "top" if png_top_clicked else "bot",
                         "bytes": _png_buf.getvalue(),
                         "name": f"IWT_{_sym_fn}_{tf_name}_{_ts_fn}.png",
                     }
@@ -4640,15 +4710,26 @@ elif app_mode == "terminal":
 
         _ready_rep = st.session_state.get("ready_png_report")
         if _ready_rep and _ready_rep.get("sig") == _rep_sig:
-            st.download_button(
-                t("png_dl_btn"),
-                data=_ready_rep["bytes"],
-                file_name=_ready_rep["name"],
-                mime="image/png",
-                type="primary",
-                key="png_dl_btn",
-                **WIDE,
-            )
+            if _ready_rep.get("slot") == "top":
+                _png_dl_slot.download_button(
+                    t("png_dl_btn"),
+                    data=_ready_rep["bytes"],
+                    file_name=_ready_rep["name"],
+                    mime="image/png",
+                    type="primary",
+                    key="png_dl_btn_top",
+                    **WIDE,
+                )
+            else:
+                st.download_button(
+                    t("png_dl_btn"),
+                    data=_ready_rep["bytes"],
+                    file_name=_ready_rep["name"],
+                    mime="image/png",
+                    type="primary",
+                    key="png_dl_btn",
+                    **WIDE,
+                )
 
         if _is_owner((st.session_state.get("auth_user") or {}).get("email")) and st.button(t("tg_button"), key="tg_send", **WIDE):
             token, chat_id = _tg_credentials()
