@@ -261,19 +261,40 @@ ASSET_LABELS_EN = {"Индекс Доллара (DXY)": "US Dollar Index (DXY)"}
 
 
 TF_MAP = {
-    "M1": "1min", "M5": "5min", "M15": "15min", "M30": "30min",
-    "H1": "1h", "H2": "2h", "H4": "4h", "H8": "8h",
+    "M1": "1min", "M2": "2min", "M3": "3min", "M4": "4min", "M5": "5min",
+    "M6": "6min", "M10": "10min", "M12": "12min", "M15": "15min", "M20": "20min", "M30": "30min",
+    "H1": "1h", "H2": "2h", "H3": "3h", "H4": "4h", "H6": "6h", "H8": "8h", "H12": "12h",
     "D1": "1day", "W1": "1week", "MN1": "1month", "MN3": "3month", "MN6": "6month", "MN24": "24month",
 }
 YF_MAP = {
-    "M1": ("1m", "5d"),
-    "M5": ("5m", "60d"), "M15": ("15m", "60d"), "M30": ("30m", "60d"),
-    "H1": ("1h", "700d"), "H2": ("1h", "700d"), "H4": ("1h", "700d"), "H8": ("1h", "700d"),
+    "M1": ("1m", "5d"), "M2": ("1m", "5d"), "M3": ("1m", "5d"),
+    "M4": ("1m", "5d"), "M6": ("1m", "5d"), "M12": ("1m", "5d"),
+    "M5": ("5m", "60d"), "M10": ("5m", "60d"), "M15": ("15m", "60d"),
+    "M20": ("5m", "60d"), "M30": ("30m", "60d"),
+    "H1": ("1h", "700d"), "H2": ("1h", "700d"), "H3": ("1h", "700d"),
+    "H4": ("1h", "700d"), "H6": ("1h", "700d"), "H8": ("1h", "700d"), "H12": ("1h", "700d"),
     "D1": ("1h", "700d"), "W1": ("1wk", "15y"),
     "MN1": ("1mo", "max"), "MN3": ("1mo", "max"), "MN6": ("1mo", "max"), "MN24": ("1mo", "max"),
 }
-BASE_TF = {"H2": "H1", "H4": "H1", "H8": "H1", "D1": "H1", "MN3": "MN1", "MN6": "MN1", "MN24": "MN1"}
-RESAMPLE_RULE = {"H2": "2h", "H4": "4h", "H8": "8h", "D1": "1D", "MN3": "3MS", "MN6": "6MS", "MN24": "24MS"}
+BASE_TF = {
+    "M2": "M1", "M3": "M1", "M4": "M1", "M6": "M1", "M12": "M1",
+    "M10": "M5", "M20": "M5",
+    "H2": "H1", "H3": "H1", "H4": "H1", "H6": "H1", "H8": "H1", "H12": "H1", "D1": "H1",
+    "MN3": "MN1", "MN6": "MN1", "MN24": "MN1",
+}
+RESAMPLE_RULE = {
+    "M2": "2min", "M3": "3min", "M4": "4min", "M6": "6min",
+    "M10": "10min", "M12": "12min", "M20": "20min",
+    "H2": "2h", "H3": "3h", "H4": "4h", "H6": "6h", "H8": "8h", "H12": "12h", "D1": "1D",
+    "MN3": "3MS", "MN6": "6MS", "MN24": "24MS",
+}
+QUICK_TFS = ["M5", "M15", "M30", "H1", "H4", "D1", "W1"]
+TF_GROUPS = {
+    "min": ["M1", "M2", "M3", "M4", "M5", "M6", "M10", "M12", "M15", "M20", "M30"],
+    "hr": ["H1", "H2", "H3", "H4", "H6", "H8", "H12"],
+    "dw": ["D1", "W1"],
+    "mn": ["MN1", "MN3", "MN6", "MN24"],
+}
 
 
 BYBIT_DIRECT_ENDPOINTS = [
@@ -336,9 +357,14 @@ RADAR_HTF_MAP = {
     "M15": "H4", "M30": "H4", "H1": "D1", "H2": "D1", "H4": "W1", "H8": "W1",
     "D1": "MN1", "W1": "MN3", "MN1": "MN3", "MN3": "MN3",
 }
-TERMINAL_HTF_MAP = {**RADAR_HTF_MAP, "M1": "M15", "M5": "H1", "MN6": "MN24", "MN24": "MN24"}
+TERMINAL_HTF_MAP = {
+    **RADAR_HTF_MAP,
+    "M1": "M15", "M2": "M15", "M3": "M15", "M4": "M30", "M5": "H1", "M6": "H1",
+    "M10": "H1", "M12": "H2", "M20": "H4", "H3": "D1", "H6": "W1", "H12": "W1",
+    "MN6": "MN24", "MN24": "MN24",
+}
 CRYPTO_PREFIXES = ("BTC", "ETH", "SOL", "XRP", "ADA", "DOGE", "LTC", "BCH")
-CRYPTO_HTF_OVERRIDE = {"W1": "MN1", "MN1": "MN1", "MN3": "MN1"}
+CRYPTO_HTF_OVERRIDE = {"W1": "MN1", "MN1": "MN1", "MN3": "MN1", "MN6": "MN1", "MN24": "MN1"}
 MIN_LTF_BARS = 110
 MIN_HTF_BARS = 80
 MIN_LTF_BARS_CRYPTO = 60
@@ -582,7 +608,16 @@ I18N = {
         "auth_trial_days": "{d} days left",
         "auth_paywall": "Your subscription has expired. Please contact the administrator to renew access.",
         "auth_no_config": "Supabase Auth is not configured (SUPABASE_URL / SUPABASE_KEY missing).",
-        "auth_sub_unknown": "Subscription check is temporarily unavailable. Please contact the administrator.",
+        "tf_grp_min": "Minutes (M1–M30)",
+            "tf_grp_hr": "Hours (H1–H12)",
+            "tf_grp_dw": "Day & Week",
+            "tf_grp_mn": "Months (MN1–MN24)",
+            "tf_all_btn": "⏱ {tf}",
+            "quick_tf_lbl": "Quick Timeframes",
+            "png_prep_btn": "📸 Prepare Chart Report (PNG)",
+            "png_dl_btn": "📥 Download Report (PNG)",
+            "png_making": "Rendering institutional chart report...",
+            "auth_sub_unknown": "Subscription check is temporarily unavailable. Please contact the administrator.",,
     },
     "ru": {
         "nav": "Навигация", "module": "Выберите модуль:",
@@ -774,7 +809,16 @@ I18N = {
         "auth_trial_days": "осталось {d} дн.",
         "auth_paywall": "Срок действия вашей подписки истёк. Обратитесь к администратору для продления доступа.",
         "auth_no_config": "Supabase Auth не настроен (нет SUPABASE_URL / SUPABASE_KEY).",
-        "auth_sub_unknown": "Проверка подписки временно недоступна. Свяжитесь с администратором.",
+        "tf_grp_min": "Минуты (M1–M30)",
+            "tf_grp_hr": "Часы (H1–H12)",
+            "tf_grp_dw": "День и Неделя",
+            "tf_grp_mn": "Месяцы (MN1–MN24)",
+            "tf_all_btn": "⏱ {tf}",
+            "quick_tf_lbl": "Быстрые таймфреймы",
+            "png_prep_btn": "📸 Сформировать отчёт (PNG)",
+            "png_dl_btn": "📥 Скачать график-отчёт (PNG)",
+            "png_making": "Формируем отчёт высокого качества...",
+            "auth_sub_unknown": "Проверка подписки временно недоступна. Свяжитесь с администратором.",
     },
 }
 
@@ -3116,7 +3160,7 @@ def _mt5_secret():
 
 
 
-def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile):
+def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile, footer_text=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -3226,8 +3270,14 @@ def _render_chart_matplotlib(df_plot, pts, targets, title, tf, is_fx, mobile):
     ax.set_title(title_with_source, loc="left", fontsize=11, color="#2c3e50")
     ax.grid(True, color="#f0f0f0")
     for side in ("top", "left"):
-        ax.spines[side].set_visible(False)
-    buf = io.BytesIO()
+            ax.spines[side].set_visible(False)
+        if footer_text:
+            ax.set_xlabel(
+                footer_text, fontsize=9, color="#2c3e50", labelpad=14,
+                loc="left", linespacing=1.45,
+                bbox=dict(boxstyle="round,pad=0.45", facecolor="#f8f9fa", edgecolor="#dfe4ea"),
+            )
+        buf = io.BytesIO()
     fig_.savefig(buf, format="png", bbox_inches="tight", facecolor="white")
     plt.close(fig_)
     buf.seek(0)
@@ -3808,46 +3858,123 @@ if app_mode == "radar":
 
 
 elif app_mode == "terminal":
+    # ===== SPEC v3.80: ВЕРХНЯЯ ПАНЕЛЬ ИНСТРУМЕНТОВ И 24 ТФ НА ГЛАВНОМ ЭКРАНЕ =====
+    def _on_symbol_change():
+        reset_points()
+        st.session_state.pop("ready_png_report", None)
+
+    def _set_tf(new_tf):
+        if st.session_state.get("w_tf") != new_tf:
+            st.session_state["w_tf"] = new_tf
+            st.session_state["persisted_tf"] = new_tf
+            reset_points()
+            st.session_state.pop("ready_png_report", None)
+            try:
+                st.query_params["tf"] = new_tf
+            except Exception:
+                pass
+            st.rerun()
+
+    _sym_keys = list(ASSET_ROUTER.keys())
+    _tf_keys = list(TF_MAP.keys())
+    if st.session_state.get("w_symbol") not in _sym_keys:
+        _qp_sym = st.query_params.get("sym")
+        _ps = st.session_state.get("persisted_symbol")
+        if _qp_sym in _sym_keys:
+            st.session_state["w_symbol"] = _qp_sym
+        elif _ps in _sym_keys:
+            st.session_state["w_symbol"] = _ps
+    if st.session_state.get("w_tf") not in _tf_keys:
+        _qp_tf = st.query_params.get("tf")
+        _ptf = st.session_state.get("persisted_tf")
+        if _qp_tf in _tf_keys:
+            st.session_state["w_tf"] = _qp_tf
+        elif _ptf in _tf_keys:
+            st.session_state["w_tf"] = _ptf
+    st.session_state.setdefault("w_symbol", _sym_keys[0])
+    st.session_state.setdefault("w_tf", "H1")
+    tf_name = st.session_state["w_tf"]
+
+    _bar_c1, _bar_c2 = st.columns([2.2, 1] if not MOBILE else [1.6, 1])
+    with _bar_c1:
+        asset_name = st.selectbox(
+            t("symbol"), _sym_keys, key="w_symbol",
+            format_func=asset_label, label_visibility="collapsed",
+            on_change=_on_symbol_change,
+        )
+    with _bar_c2:
+        _pop_lbl = t("tf_all_btn", tf=tf_name)
+        if hasattr(st, "popover"):
+            with st.popover(_pop_lbl, key=f"tf_pop_{tf_name}", **WIDE):
+                for _gk, _exp in (("min", tf_name in TF_GROUPS["min"]),
+                                  ("hr", tf_name in TF_GROUPS["hr"]),
+                                  ("mn", tf_name in TF_GROUPS["mn"])):
+                    with st.expander(t(f"tf_grp_{_gk}"), expanded=_exp):
+                        _gcols = st.columns(3 if MOBILE else 4)
+                        for _idx, _tfo in enumerate(TF_GROUPS[_gk]):
+                            with _gcols[_idx % len(_gcols)]:
+                                if st.button(
+                                    _tfo, key=f"tf_pick_{_tfo}",
+                                    type="primary" if _tfo == tf_name else "secondary",
+                                    **WIDE,
+                                ):
+                                    _set_tf(_tfo)
+                st.caption(t("tf_grp_dw"))
+                _dw_cols = st.columns(2)
+                for _idx, _tfo in enumerate(TF_GROUPS["dw"]):
+                    with _dw_cols[_idx]:
+                        if st.button(
+                            _tfo, key=f"tf_pick_{_tfo}",
+                            type="primary" if _tfo == tf_name else "secondary",
+                            **WIDE,
+                        ):
+                            _set_tf(_tfo)
+        else:
+            _fb_tf = st.selectbox(t("timeframe"), _tf_keys, key="w_tf", label_visibility="collapsed")
+            if _fb_tf != tf_name:
+                _set_tf(_fb_tf)
+
+    if hasattr(st, "segmented_control"):
+        _qtf_nonce = st.session_state.get("_qtf_nonce", 0)
+        _q_picked = st.segmented_control(
+            t("quick_tf_lbl"), QUICK_TFS,
+            default=(tf_name if tf_name in QUICK_TFS else None),
+            key=f"quick_tf_{tf_name}_{_qtf_nonce}",
+            label_visibility="collapsed",
+            **({"width": "stretch"} if _ST_VER >= (1, 50) else {}),
+        )
+        if _q_picked and _q_picked != tf_name:
+            _set_tf(_q_picked)
+        elif _q_picked is None and tf_name in QUICK_TFS:
+            st.session_state["_qtf_nonce"] = _qtf_nonce + 1
+            st.rerun()
+    else:
+        _qcols = st.columns(len(QUICK_TFS))
+        for _idx, _tfo in enumerate(QUICK_TFS):
+            with _qcols[_idx]:
+                if st.button(_tfo, key=f"qtf_btn_{_tfo}", type="primary" if _tfo == tf_name else "secondary", **WIDE):
+                    _set_tf(_tfo)
+
+    st.session_state["persisted_symbol"] = asset_name
+    st.session_state["persisted_tf"] = tf_name
+    try:
+        if st.query_params.get("sym") != asset_name:
+            st.query_params["sym"] = asset_name
+        if st.query_params.get("tf") != tf_name:
+            st.query_params["tf"] = tf_name
+    except Exception:
+        pass
+    ctx = (asset_name, tf_name, offset_choice, count_weekend, drop_clearing)
+    last_ctx = st.session_state.get("ctx")
+    if last_ctx is not None and (last_ctx[0] != asset_name or last_ctx[1] != tf_name):
+        reset_points()
+        st.session_state.pop("ready_png_report", None)
+    st.session_state.ctx = ctx
+
     with st.sidebar:
         st.markdown("---")
-        st.markdown(f"### {t('terminal_settings')}")
-        # ===== SPEC v3.45: выбор инструмента из адресной строки =====
-        _sym_keys = list(ASSET_ROUTER.keys())
-        _tf_keys = list(TF_MAP.keys())
-        if st.session_state.get("w_symbol") not in _sym_keys:
-            _qp_sym = st.query_params.get("sym")
-            _ps = st.session_state.get("persisted_symbol")
-            if _qp_sym in _sym_keys:
-                st.session_state["w_symbol"] = _qp_sym
-            elif _ps in _sym_keys:
-                st.session_state["w_symbol"] = _ps
-        if st.session_state.get("w_tf") not in _tf_keys:
-            _qp_tf = st.query_params.get("tf")
-            _ptf = st.session_state.get("persisted_tf")
-            if _qp_tf in _tf_keys:
-                st.session_state["w_tf"] = _qp_tf
-            elif _ptf in _tf_keys:
-                st.session_state["w_tf"] = _ptf
-        asset_name = st.selectbox(t("symbol"), _sym_keys, key="w_symbol", format_func=asset_label)
-        tf_name = st.selectbox(t("timeframe"), _tf_keys, key="w_tf")
-        st.session_state["persisted_symbol"] = asset_name
-        st.session_state["persisted_tf"] = tf_name
-        try:
-            if st.query_params.get("sym") != asset_name:
-                st.query_params["sym"] = asset_name
-            if st.query_params.get("tf") != tf_name:
-                st.query_params["tf"] = tf_name
-        except Exception:
-            pass
-        # ===== /SPEC v3.45 =====
-        ctx = (asset_name, tf_name, offset_choice, count_weekend, drop_clearing)
-        last_ctx = st.session_state.get("ctx")
-        if last_ctx is not None and (last_ctx[0] != asset_name or last_ctx[1] != tf_name):
-            # Реальная смена инструмента или таймфрейма пользователем
-            reset_points()
-        st.session_state.ctx = ctx
-        st.markdown("---")
         st.markdown(f"### {t('wave_points')}")
+
         labels = [t("pt_a"), t("pt_b"), t("pt_c")]
         for i in range(3):
             if i < len(st.session_state.abc_points):
@@ -4468,6 +4595,60 @@ elif app_mode == "terminal":
                     else:
                         st.error(t("mt5_err", detail=err))
 
+
+        # ===== SPEC v3.80: ЭКСПОРТ ГРАФИКА-ОТЧЁТА В PNG ДЛЯ ВСЕХ КЛИЕНТОВ =====
+        _tg_pts = [{"x": p_["x"], "y": p_["y"]} for p_ in pts] if len(pts) >= 3 else []
+        _tg_abc = st.session_state.abc_points[:3]
+        _tg_targets = hosoda_targets(*(p_["y"] for p_ in _tg_abc)) if len(_tg_abc) == 3 else {}
+        _htf_arr_t, _htf_tf_t, _htf_missing_t = htf_info()
+        _trend_val = float(_htf_arr_t[-1]) if (not _htf_missing_t and len(_htf_arr_t)) else 0.0
+        _trend_key = {1.0: "tg_up", -1.0: "tg_down", 0.0: "tg_flat"}.get(_trend_val, "tg_na") if not _htf_missing_t else "tg_na"
+        _rep_sig = (asset_name, tf_name, len(abc), str(df_plot.index[-1]))
+
+        _footer_lines = [
+            f"ICHIMOKU WAVE TERMINAL | {asset_label(asset_name)} ({tf_name}) | {df_plot.index[-1]:%Y-%m-%d %H:%M} | Feed: {feed_source()}",
+            f"Price: {fmt_price(last_close)} | HTF ({_htf_tf_t}): {t(_trend_key)}"
+            + (f" | Target N: {fmt_price(_tg_targets['N'])}" if _tg_targets else "")
+            + (f" | Alice AI: {t('ai_light_' + ai_light)}" if ai_light else ""),
+        ]
+        if len(abc) >= 3 and entry_px is not None and stop_px is not None:
+            _side_lbl = t("risk_buy") if side_buy else t("risk_sell")
+            _rr_s = f"1:{rr:.2f}" if rr is not None else "n/a"
+            _lot_s = f"{lots:.2f} lot" if lot_ready else "n/a"
+            _footer_lines.append(
+                f"Setup: {_side_lbl} | Entry: {fmt_price(entry_px)} | Stop: {fmt_price(stop_px)} | R:R {_rr_s} | Risk {risk_pct:.1f}% ({_lot_s})"
+            )
+        _footer_txt = "\n".join(_footer_lines)
+
+        if st.button(t("png_prep_btn"), key="png_prep_btn", **WIDE):
+            with st.spinner(t("png_making")):
+                try:
+                    _png_buf = _render_chart_matplotlib(
+                        df_plot, _tg_pts, _tg_targets,
+                        f"{asset_label(asset_name)} | {tf_name}",
+                        tf_name, is_fx, MOBILE, footer_text=_footer_txt,
+                    )
+                    _sym_fn = mt5_symbol(asset_name)
+                    _ts_fn = df_plot.index[-1].strftime("%Y%m%d_%H%M")
+                    st.session_state["ready_png_report"] = {
+                        "sig": _rep_sig,
+                        "bytes": _png_buf.getvalue(),
+                        "name": f"IWT_{_sym_fn}_{tf_name}_{_ts_fn}.png",
+                    }
+                except Exception as _pe:
+                    st.error(safe_err(_pe))
+
+        _ready_rep = st.session_state.get("ready_png_report")
+        if _ready_rep and _ready_rep.get("sig") == _rep_sig:
+            st.download_button(
+                t("png_dl_btn"),
+                data=_ready_rep["bytes"],
+                file_name=_ready_rep["name"],
+                mime="image/png",
+                type="primary",
+                key="png_dl_btn",
+                **WIDE,
+            )
 
         if _is_owner((st.session_state.get("auth_user") or {}).get("email")) and st.button(t("tg_button"), key="tg_send", **WIDE):
             token, chat_id = _tg_credentials()
