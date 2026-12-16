@@ -4744,16 +4744,7 @@ elif app_mode == "terminal":
                 **WIDE,
             )
 
-            else:
-                st.download_button(
-                    t("png_dl_btn"),
-                    data=_ready_rep["bytes"],
-                    file_name=_ready_rep["name"],
-                    mime="image/png",
-                    type="primary",
-                    key="png_dl_btn",
-                    **WIDE,
-                )
+            
 
         if _is_owner((st.session_state.get("auth_user") or {}).get("email")) and st.button(t("tg_button"), key="tg_send", **WIDE):
             token, chat_id = _tg_credentials()
