@@ -617,7 +617,7 @@ I18N = {
             "png_prep_btn": "📸 Prepare Chart Report (PNG)",
             "png_dl_btn": "📥 Download Report (PNG)",
             "png_making": "Rendering institutional chart report...",
-            "auth_sub_unknown": "Subscription check is temporarily unavailable. Please contact the administrator.",,
+            "auth_sub_unknown": "Subscription check is temporarily unavailable. Please contact the administrator.",
     },
     "ru": {
         "nav": "Навигация", "module": "Выберите модуль:",
