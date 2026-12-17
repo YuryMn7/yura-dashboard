@@ -4294,13 +4294,28 @@ elif app_mode == "terminal":
                      uirevision=_ui_rev, autorange=True)
         if _is_zoomed:
             _sub_z = df_plot.iloc[_z0:_z1 + 1]
-            _y_lo, _y_hi = float(_sub_z["Low"].min()), float(_sub_z["High"].max())
-            _y_pad = max((_y_hi - _y_lo) * 0.14, 1e-6)
+            _vals_lo = [_sub_z["Low"].min(), _sub_z["senkou_a"].min(), _sub_z["senkou_b"].min()]
+            _vals_hi = [_sub_z["High"].max(), _sub_z["senkou_a"].max(), _sub_z["senkou_b"].max()]
+            if _z1 >= _n_plt - 1:
+                _fwd_c = df_plot.iloc[max(0, _n_plt - 26):]
+                _vals_lo.extend([_fwd_c["raw_senkou_a"].min(), _fwd_c["raw_senkou_b"].min()])
+                _vals_hi.extend([_fwd_c["raw_senkou_a"].max(), _fwd_c["raw_senkou_b"].max()])
+            _y_lo = float(np.nanmin([v for v in _vals_lo if pd.notna(v)]))
+            _y_hi = float(np.nanmax([v for v in _vals_hi if pd.notna(v)]))
+            _y_pad = max((_y_hi - _y_lo) * 0.12, 1e-6)
             yaxis["range"] = [_y_lo - _y_pad, _y_hi + _y_pad]
             yaxis["autorange"] = False
-            _rx = (_z1 + KIJUN_FORWARD_BARS + 1.5) if _z1 >= _n_plt - 1 else (_z1 + 0.5)
+            _base_r = (_z1 + 26 + 2.0) if _z1 >= _n_plt - 1 else (_z1 + 0.5)
+            if len(pts) >= 3 and _z1 >= _n_plt - 1 and pts[2]["x"] >= _z0 and (x_view_right + 1.5) > _base_r:
+                _rx = x_view_right + 1.5
+            else:
+                _rx = _base_r
             xaxis["range"] = [_z0 - 0.5, _rx]
             xaxis["autorange"] = False
+        elif len(pts) >= 3 and pts[2]["x"] >= (_n_plt - 90):
+            xaxis["range"] = [-0.5, x_view_right + 1.5]
+            xaxis["autorange"] = False
+
         elif len(pts) >= 3:
             xaxis["range"] = [-0.5, x_view_right + 1.5]
             xaxis["autorange"] = False
@@ -4528,7 +4543,13 @@ elif app_mode == "terminal":
 
             accent = ALICE_LIGHT_COLORS["green" if side_buy else "red"]
             head = t("risk_title") + " · " + t("risk_buy" if side_buy else "risk_sell")
-            st.markdown(risk_card_html(head, risk_rows, accent), unsafe_allow_html=True)
+            with st.container(border=True):
+                _tbody = "".join(f"<tr><td class='rl'>{k}</td><td class='rv'>{v}</td></tr>" for k, v in risk_rows)
+                st.markdown(
+                    f"<div style='border-left:4px solid {accent};padding:2px 4px 2px 14px;'>"
+                    f"<div class='risk-hd'>{head}</div><table class='risk-tb'>{_tbody}</table></div>",
+                    unsafe_allow_html=True,
+                )
             if dec == "watch" and level_px is not None:
                 st.info(t("risk_wait", dir=t("risk_wait_above" if side_buy else "risk_wait_below"),
                           level=fmt_price(level_px)))
@@ -4565,11 +4586,15 @@ elif app_mode == "terminal":
                 gain_usd = lots * pips_reward * pval
                 lot_decimals = max(2, int(round(-np.log10(active_step))))
                 lot_str = f"{lots:.{lot_decimals}f}"
-                st.markdown(
-                    "<div class='lot-line'>" + t("lot_line", lots=lot_str,
-                                                 risk=fmt_money(lots * loss_per_lot, "USD"),
-                                                 gain=fmt_money(gain_usd, "USD")) + "</div>",
-                    unsafe_allow_html=True)
+                with st.container(border=True):
+                    st.markdown(
+                        "<div style='font-size:0.95rem;font-variant-numeric:tabular-nums;padding:2px 4px;'>"
+                        + t("lot_line", lots=lot_str,
+                            risk=fmt_money(lots * loss_per_lot, "USD"),
+                            gain=fmt_money(gain_usd, "USD"))
+                        + "</div>",
+                        unsafe_allow_html=True,
+                    )
             elif entry_px is not None:
                 st.caption(t("risk_zero") if rr is None else t("lot_no_value"))
 
